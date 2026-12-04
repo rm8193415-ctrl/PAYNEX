@@ -31,7 +31,16 @@ RUN { echo "allow_url_fopen=On"; echo "file_uploads=On"; echo "upload_max_filesi
 WORKDIR /var/www/html
 COPY . /var/www/html/
 
-# Installer writes pp-config.php, so the web user must be able to write here
+# Startup script: rebuilds pp-config.php from DB_* environment variables
+RUN mv /var/www/html/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh \
+    && sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
+    && chmod +x /usr/local/bin/docker-entrypoint.sh
+
+# Installer is no longer needed once config comes from environment variables
+RUN rm -rf /var/www/html/pp-content/pp-install
+
 RUN chown -R www-data:www-data /var/www/html && chmod -R 755 /var/www/html
 
 EXPOSE 10000
+
+CMD ["docker-entrypoint.sh"]
