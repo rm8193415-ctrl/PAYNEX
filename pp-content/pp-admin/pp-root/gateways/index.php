@@ -231,7 +231,7 @@
                 <label class="form-label">Gateway <span class="text-danger">*</span></label>
                 <select class="js-select" name="gateway" data-search="true" data-remove="true" data-placeholder="Select gateway" required>
                     <?php
-                        $gateways = [];
+                        $gateways = []; echo '<option value="">DEBUG</option>';
 
                         $gatewayDirs = glob(__DIR__ . '/../../../pp-modules/pp-gateways/*', GLOB_ONLYDIR);
 
