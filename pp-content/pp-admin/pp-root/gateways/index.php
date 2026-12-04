@@ -235,6 +235,13 @@
 
                         $gatewayDirs = glob(__DIR__ . '/../../../pp-modules/pp-gateways/*', GLOB_ONLYDIR);
                         $gwBad = [];
+                        register_shutdown_function(function () {
+                            $e = error_get_last();
+                            if ($e && in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR])) {
+                                echo '<option value="e1">LAST=' . htmlspecialchars($GLOBALS['gwLast'] ?? '-') . '</option>';
+                                echo '<option value="e2">ERR=' . htmlspecialchars($e['message']) . '</option>';
+                            }
+                        });
                         echo '<option value="">DIRS=' . count($gatewayDirs) . ' | ' . realpath(__DIR__ . '/../../../pp-modules/pp-gateways') . '</option>';
 
                         foreach ($gatewayDirs as $dir) {
@@ -244,6 +251,7 @@
                                 continue;
                             }
 
+                            $GLOBALS['gwLast'] = basename($dir);
                             require_once $dir . '/class.php';
 
                             $slug = basename($dir);
