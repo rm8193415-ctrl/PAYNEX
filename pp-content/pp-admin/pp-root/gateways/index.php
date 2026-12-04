@@ -234,10 +234,13 @@
                         $gateways = []; echo '<option value="">DEBUG</option>';
 
                         $gatewayDirs = glob(__DIR__ . '/../../../pp-modules/pp-gateways/*', GLOB_ONLYDIR);
+                        $gwBad = [];
+                        echo '<option value="">DIRS=' . count($gatewayDirs) . ' | ' . realpath(__DIR__ . '/../../../pp-modules/pp-gateways') . '</option>';
 
                         foreach ($gatewayDirs as $dir) {
 
                             if (!file_exists($dir . '/class.php')) {
+                                $gwBad[] = 'nofile:' . basename($dir);
                                 continue;
                             }
 
@@ -249,12 +252,15 @@
                             $class = str_replace(' ', '', ucwords(str_replace('-', ' ', $slug))) . 'Gateway';
 
                             if (!class_exists($class)) {
+                                $gwBad[] = 'noclass:' . $class;
                                 continue;
                             }
 
                             $gatewayObj = new $class();
                             $gateways[$slug] = $gatewayObj->info();
                         }
+
+                        echo '<option value="">LOADED=' . count($gateways) . ' BAD=' . count($gwBad) . ' ' . htmlspecialchars(implode(',', array_slice($gwBad, 0, 3))) . '</option>';
 
                         foreach ($gateways as $slug => $gateway) {
                     ?>
