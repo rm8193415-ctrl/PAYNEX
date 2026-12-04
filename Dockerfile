@@ -19,6 +19,10 @@ RUN a2enmod rewrite \
     && sed -ri 's!<VirtualHost \*:80>!<VirtualHost *:${PORT}>!g' /etc/apache2/sites-available/000-default.conf \
     && echo "ServerName localhost" >> /etc/apache2/apache2.conf
 
+# Render terminates HTTPS at its proxy: tell PHP the request was HTTPS so asset URLs use https://
+RUN echo 'SetEnvIf X-Forwarded-Proto "https" HTTPS=on' > /etc/apache2/conf-available/forwarded-https.conf \
+    && a2enconf forwarded-https
+
 ENV PORT=10000
 
 # PHP settings
