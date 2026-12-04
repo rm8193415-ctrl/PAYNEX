@@ -231,28 +231,21 @@
                 <label class="form-label">Gateway <span class="text-danger">*</span></label>
                 <select class="js-select" name="gateway" data-search="true" data-remove="true" data-placeholder="Select gateway" required>
                     <?php
-                        $gateways = []; echo '<option value="">DEBUG-V4</option>';
+                        $gateways = [];
 
                         $gatewayDirs = glob(__DIR__ . '/../../../pp-modules/pp-gateways/*', GLOB_ONLYDIR);
-                        $gwBad = [];
-                        register_shutdown_function(function () {
-                            if (!empty($GLOBALS['gwDone'])) return;
-                            $e = error_get_last();
-                            echo '<option value="e1">LAST=' . htmlspecialchars($GLOBALS['gwLast'] ?? '-') . '</option>';
-                            echo '<option value="e2">ERR=' . htmlspecialchars($e ? ($e['message'] . ' @ ' . basename($e['file']) . ':' . $e['line']) : 'NO-ERROR (exit/die called)') . '</option>';
-                        });
-                        echo '<option value="">DIRS=' . count($gatewayDirs) . ' | ' . realpath(__DIR__ . '/../../../pp-modules/pp-gateways') . '</option>';
 
                         foreach ($gatewayDirs as $dir) {
 
                             if (!file_exists($dir . '/class.php')) {
-                                $gwBad[] = 'nofile:' . basename($dir);
                                 continue;
                             }
 
-                            $GLOBALS['gwLast'] = basename($dir);
-                            echo '<option value="">TRY:' . htmlspecialchars(basename($dir)) . '</option>'; if (function_exists('flush')) { @flush(); }
-                            try { require_once $dir . '/class.php'; } catch (\Throwable $t) { $gwBad[] = 'reqerr:' . basename($dir) . ':' . $t->getMessage(); continue; }
+                            try {
+                                require_once $dir . '/class.php';
+                            } catch (\Throwable $t) {
+                                continue;
+                            }
 
                             $slug = basename($dir);
 
@@ -260,18 +253,16 @@
                             $class = str_replace(' ', '', ucwords(str_replace('-', ' ', $slug))) . 'Gateway';
 
                             if (!class_exists($class)) {
-                                $gwBad[] = 'noclass:' . $class;
                                 continue;
                             }
 
                             try {
                                 $gatewayObj = new $class();
                                 $gateways[$slug] = $gatewayObj->info();
-                            } catch (\Throwable $t) { $gwBad[] = 'objerr:' . $slug . ':' . $t->getMessage(); continue; }
+                            } catch (\Throwable $t) {
+                                continue;
+                            }
                         }
-
-                        $GLOBALS['gwDone'] = true;
-                        echo '<option value="">LOADED=' . count($gateways) . ' BAD=' . count($gwBad) . ' ' . htmlspecialchars(implode(',', array_slice($gwBad, 0, 3))) . '</option>';
 
                         foreach ($gateways as $slug => $gateway) {
                     ?>
