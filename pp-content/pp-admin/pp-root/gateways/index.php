@@ -236,11 +236,10 @@
                         $gatewayDirs = glob(__DIR__ . '/../../../pp-modules/pp-gateways/*', GLOB_ONLYDIR);
                         $gwBad = [];
                         register_shutdown_function(function () {
+                            if (!empty($GLOBALS['gwDone'])) return;
                             $e = error_get_last();
-                            if ($e && in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR])) {
-                                echo '<option value="e1">LAST=' . htmlspecialchars($GLOBALS['gwLast'] ?? '-') . '</option>';
-                                echo '<option value="e2">ERR=' . htmlspecialchars($e['message']) . '</option>';
-                            }
+                            echo '<option value="e1">LAST=' . htmlspecialchars($GLOBALS['gwLast'] ?? '-') . '</option>';
+                            echo '<option value="e2">ERR=' . htmlspecialchars($e ? ($e['message'] . ' @ ' . basename($e['file']) . ':' . $e['line']) : 'NO-ERROR (exit/die called)') . '</option>';
                         });
                         echo '<option value="">DIRS=' . count($gatewayDirs) . ' | ' . realpath(__DIR__ . '/../../../pp-modules/pp-gateways') . '</option>';
 
@@ -252,7 +251,7 @@
                             }
 
                             $GLOBALS['gwLast'] = basename($dir);
-                            require_once $dir . '/class.php';
+                            try { require_once $dir . '/class.php'; } catch (\Throwable $t) { $gwBad[] = 'reqerr:' . basename($dir) . ':' . $t->getMessage(); continue; }
 
                             $slug = basename($dir);
 
@@ -264,10 +263,13 @@
                                 continue;
                             }
 
-                            $gatewayObj = new $class();
-                            $gateways[$slug] = $gatewayObj->info();
+                            try {
+                                $gatewayObj = new $class();
+                                $gateways[$slug] = $gatewayObj->info();
+                            } catch (\Throwable $t) { $gwBad[] = 'objerr:' . $slug . ':' . $t->getMessage(); continue; }
                         }
 
+                        $GLOBALS['gwDone'] = true;
                         echo '<option value="">LOADED=' . count($gateways) . ' BAD=' . count($gwBad) . ' ' . htmlspecialchars(implode(',', array_slice($gwBad, 0, 3))) . '</option>';
 
                         foreach ($gateways as $slug => $gateway) {
