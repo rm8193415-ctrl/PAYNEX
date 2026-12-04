@@ -231,7 +231,7 @@
                 <label class="form-label">Gateway <span class="text-danger">*</span></label>
                 <select class="js-select" name="gateway" data-search="true" data-remove="true" data-placeholder="Select gateway" required>
                     <?php
-                        $gateways = []; echo '<option value="">DEBUG</option>';
+                        $gateways = []; echo '<option value="">DEBUG-V4</option>';
 
                         $gatewayDirs = glob(__DIR__ . '/../../../pp-modules/pp-gateways/*', GLOB_ONLYDIR);
                         $gwBad = [];
@@ -251,6 +251,7 @@
                             }
 
                             $GLOBALS['gwLast'] = basename($dir);
+                            echo '<option value="">TRY:' . htmlspecialchars(basename($dir)) . '</option>'; if (function_exists('flush')) { @flush(); }
                             try { require_once $dir . '/class.php'; } catch (\Throwable $t) { $gwBad[] = 'reqerr:' . basename($dir) . ':' . $t->getMessage(); continue; }
 
                             $slug = basename($dir);
